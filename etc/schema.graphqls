@@ -1,0 +1,69 @@
+# Copyright © MageWorx. All rights reserved.
+# See LICENSE.txt for license details.
+
+type Query {
+    faqByProduct(
+        product_id: Int! @doc(description: "Product entity ID")
+    ): FaqPage
+        @resolver(class: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqByProduct")
+        @doc(description: "Get FAQ blocks and items assigned to a product.")
+        @cache(cacheIdentity: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqIdentity")
+
+    faqByCategory(
+        category_id: Int! @doc(description: "Category entity ID")
+    ): FaqPage
+        @resolver(class: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqByCategory")
+        @doc(description: "Get FAQ blocks and items assigned to a category.")
+        @cache(cacheIdentity: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqIdentity")
+
+    faqByCmsPage(
+        page_id: Int! @doc(description: "CMS page entity ID")
+    ): FaqPage
+        @resolver(class: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqByCmsPage")
+        @doc(description: "Get FAQ blocks and items assigned to a CMS page.")
+        @cache(cacheIdentity: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqIdentity")
+
+    faqByBlock(
+        block_id: Int! @doc(description: "FAQ block entity ID")
+    ): FaqPage
+        @resolver(class: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqByBlock")
+        @doc(description: "Get FAQ data for a specific FAQ block.")
+        @cache(cacheIdentity: "MageWorx\\FaqGraphQl\\Model\\Resolver\\FaqIdentity")
+}
+
+type FaqPage @doc(description: "Contains FAQ blocks for the queried entity.") {
+    blocks: [FaqBlock!]! @doc(description: "List of FAQ blocks with their Q&A items.")
+}
+
+type FaqBlock @doc(description: "A FAQ block containing question-answer items.") {
+    block_id: Int! @doc(description: "Block ID.")
+    title: String! @doc(description: "Block title (store-scoped).")
+    description: String @doc(description: "Block description (store-scoped).")
+    type: Int! @doc(description: "Block type.")
+    sort_order: Int! @doc(description: "Block sort order from entity link.")
+    items: [FaqItem!]! @doc(description: "Question-answer pairs in this block.")
+}
+
+type FaqItem @doc(description: "A single FAQ question-answer pair.") {
+    item_id: Int! @doc(description: "Block-item relation ID.")
+    question_id: Int! @doc(description: "Question entity ID.")
+    answer_id: Int! @doc(description: "Answer entity ID.")
+    sort_order: Int! @doc(description: "Sort order within the block.")
+    question: String! @doc(description: "Question text (store-scoped).")
+    answer: String! @doc(description: "Answer content, may contain HTML (store-scoped).")
+}
+
+type StoreConfig {
+    mageworx_faq_enabled: Boolean
+        @doc(description: "Whether the FAQ module is enabled.")
+    mageworx_faq_accordion_mode: String
+        @doc(description: "Accordion mode: 'single' or 'multi'.")
+    mageworx_faq_answers_default_state: String
+        @doc(description: "Default answers state: 'collapsed' or 'expanded'.")
+    mageworx_faq_open_first_question: Boolean
+        @doc(description: "Whether to auto-expand the first question.")
+    mageworx_faq_show_block_titles: Boolean
+        @doc(description: "Whether to display FAQ block titles and descriptions.")
+    mageworx_faq_answers_spoiler_limit: Int
+        @doc(description: "Number of visible answers per question before spoiler. 0 = hide all until clicked.")
+}
